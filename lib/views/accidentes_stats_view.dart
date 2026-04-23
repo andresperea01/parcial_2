@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import '../services/accidentes_service.dart';
@@ -27,7 +28,7 @@ class _AccidentesStatsViewState extends State<AccidentesStatsView> {
   Future<void> _loadStats() async {
     try {
       final data = await _service.fetchAccidentes();
-      final stats = await AccidentesIsolate.processData(data);
+      final stats = await compute(AccidentesIsolate.processData, data);
       if (mounted) {
         setState(() {
           _stats = stats;
@@ -112,7 +113,9 @@ class _AccidentesStatsViewState extends State<AccidentesStatsView> {
           index++;
           return PieChartSectionData(
             value: e.value,
-            title: '${(e.value / _stats!.totalRecords * 100).toStringAsFixed(1)}%',
+            title: _stats!.totalRecords > 0 
+                ? '${(e.value / _stats!.totalRecords * 100).toStringAsFixed(1)}%'
+                : '0%',
             color: color,
             radius: 50,
             titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
@@ -132,13 +135,13 @@ class _AccidentesStatsViewState extends State<AccidentesStatsView> {
     return BarChart(
       BarChartData(
         alignment: BarChartAlignment.spaceAround,
-        maxY: data.map((e) => e.value).reduce((a, b) => a > b ? a : b) * 1.2,
+        maxY: data.isEmpty ? 10 : data.map((e) => e.value).reduce((a, b) => a > b ? a : b) * 1.2,
         barGroups: data.asMap().entries.map((e) {
           return BarChartGroupData(
             x: e.key,
             barRods: [
               BarChartRodData(
-                toY: e.value,
+                toY: e.value.value,
                 color: Colors.blueAccent,
                 width: 16,
                 borderRadius: BorderRadius.circular(4),

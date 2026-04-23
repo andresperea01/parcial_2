@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../models/establecimiento.dart';
 
 class EstablecimientosService {
@@ -37,7 +38,9 @@ class EstablecimientosService {
       FormData formData = FormData.fromMap({
         ...establishment.toJson(),
         if (logo != null)
-          'logo': await MultipartFile.fromFile(logo.path, filename: logo.name),
+          'logo': kIsWeb 
+            ? MultipartFile.fromBytes(await logo.readAsBytes(), filename: logo.name)
+            : await MultipartFile.fromFile(logo.path, filename: logo.name),
       });
 
       await _dio.post('$_baseUrl/establecimientos', data: formData);
@@ -52,7 +55,9 @@ class EstablecimientosService {
         ...establishment.toJson(),
         '_method': 'PUT',
         if (logo != null)
-          'logo': await MultipartFile.fromFile(logo.path, filename: logo.name),
+          'logo': kIsWeb 
+            ? MultipartFile.fromBytes(await logo.readAsBytes(), filename: logo.name)
+            : await MultipartFile.fromFile(logo.path, filename: logo.name),
       });
 
       await _dio.post('$_baseUrl/establecimiento-update/$id', data: formData);

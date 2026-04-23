@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'dart:developer' as developer;
 import '../models/accidente.dart';
 
@@ -41,8 +42,19 @@ class AccidentesIsolate {
       barrioCounts[accident.barrioHecho] = (barrioCounts[accident.barrioHecho] ?? 0) + 1;
       
       // Dia
-      diaStats[accident.dia] = (diaStats[accident.dia] ?? 0) + 1;
+      String dia = accident.dia.trim();
+      diaStats[dia] = (diaStats[dia] ?? 0) + 1;
     }
+
+    // Sort days
+    const daysOrder = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO', 'DOMINGO'];
+    var sortedDiaStats = Map.fromEntries(
+      diaStats.entries.toList()..sort((a, b) {
+        int indexA = daysOrder.indexOf(a.key.toUpperCase());
+        int indexB = daysOrder.indexOf(b.key.toUpperCase());
+        return indexA.compareTo(indexB);
+      })
+    );
 
     // Sort and get top 5 barrios
     var sortedBarrios = barrioCounts.entries.toList()
@@ -58,7 +70,7 @@ class AccidentesIsolate {
       claseStats: claseStats,
       gravedadStats: gravedadStats,
       topBarrios: top5Barrios,
-      diaStats: diaStats,
+      diaStats: sortedDiaStats,
       totalRecords: data.length,
     );
   }

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 import '../services/establecimientos_service.dart';
 import '../models/establecimiento.dart';
@@ -139,10 +140,12 @@ class _EstablecimientoFormViewState extends State<EstablecimientoFormView> {
                   radius: 60,
                   backgroundColor: Colors.grey[200],
                   backgroundImage: _imageFile != null
-                      ? FileImage(File(_imageFile!.path))
+                      ? (kIsWeb 
+                          ? NetworkImage(_imageFile!.path) 
+                          : FileImage(File(_imageFile!.path))) as ImageProvider
                       : (widget.establishment?.logo != null
                           ? NetworkImage(widget.establishment!.logo!)
-                          : null) as ImageProvider?,
+                          : null),
                   child: (_imageFile == null && widget.establishment?.logo == null)
                       ? const Icon(Icons.add_a_photo, size: 40)
                       : null,
